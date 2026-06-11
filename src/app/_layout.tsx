@@ -1,15 +1,61 @@
+import '@/global.css';
+
+import { useEffect } from 'react';
+import { ActivityIndicator, useColorScheme } from 'react-native';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { DbProvider, useDbReady } from '@/db/db-context';
+import { Text, View } from '@/tw';
 
-export default function TabLayout() {
+SplashScreen.preventAutoHideAsync();
+
+function RootNavigator() {
   const colorScheme = useColorScheme();
+  const { isReady, error } = useDbReady();
+
+  useEffect(() => {
+    if (isReady || error) {
+      SplashScreen.hideAsync();
+    }
+  }, [isReady, error]);
+
+  if (error) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white px-6 dark:bg-black">
+        <Text className="text-center text-base text-red-500">{error}</Text>
+      </View>
+    );
+  }
+
+  if (!isReady) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white dark:bg-black">
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AnimatedSplashOverlay />
-      <AppTabs />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" />
+      </Stack>
     </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <DbProvider>
+        <RootNavigator />
+      </DbProvider>
+    </GestureHandlerRootView>
   );
 }
