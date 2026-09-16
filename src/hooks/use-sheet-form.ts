@@ -10,6 +10,7 @@ import {
   findSheetExercisesBySheetId,
   replaceSheetExercises,
 } from '@/repositories/sheet-exercise.repository';
+import { invalidateWorkoutSheets } from '@/hooks/use-workout-sheets';
 import { validateSheetForm } from '@/lib/workout-validation';
 
 export type SheetFormExercise = SheetExerciseInput & {
@@ -49,14 +50,15 @@ export function useSheetForm(sheetId?: number) {
       return;
     }
 
+    const id = sheetId;
     let cancelled = false;
 
     async function load() {
       setIsLoading(true);
       try {
         const [sheet, sheetExercises] = await Promise.all([
-          findWorkoutSheetById(sheetId),
-          findSheetExercisesBySheetId(sheetId),
+          findWorkoutSheetById(id),
+          findSheetExercisesBySheetId(id),
         ]);
 
         if (cancelled || !sheet) {
@@ -150,11 +152,13 @@ export function useSheetForm(sheetId?: number) {
       if (sheetId) {
         await updateWorkoutSheet(sheetId, { name });
         await replaceSheetExercises(sheetId, exercises.map(toSheetExerciseInput));
+        invalidateWorkoutSheets({ silent: true });
         return sheetId;
       }
 
       const sheet = await createWorkoutSheet({ name });
       await replaceSheetExercises(sheet.id, exercises.map(toSheetExerciseInput));
+      invalidateWorkoutSheets({ silent: true });
       return sheet.id;
     } finally {
       setIsSaving(false);

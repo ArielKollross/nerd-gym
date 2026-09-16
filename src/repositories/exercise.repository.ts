@@ -24,6 +24,8 @@ export async function findExerciseById(id: number): Promise<Exercise | null> {
 
 export async function createExercise(input: CreateExerciseInput): Promise<Exercise> {
   const db = getDatabase();
+  console.log('input', input);
+
   const result = await db.runAsync(
     'INSERT INTO exercises (name) VALUES (?)',
     input.name.trim(),
@@ -32,6 +34,8 @@ export async function createExercise(input: CreateExerciseInput): Promise<Exerci
   if (!exercise) {
     throw new Error('Failed to create exercise');
   }
+
+  console.log('exercise', exercise);
   return exercise;
 }
 

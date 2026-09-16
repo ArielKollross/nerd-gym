@@ -8,13 +8,28 @@ import {
   updateExercise,
 } from '@/repositories/exercise.repository';
 
+// verificar se é necessário realmente ter esta opção
+type RefreshOptions = {
+  silent?: boolean;
+};
+
+type InvalidationListener = (options?: RefreshOptions) => void;
+
+const invalidationListeners = new Set<InvalidationListener>();
+
+function invalidateExercises(options?: RefreshOptions) {
+  invalidationListeners.forEach((listener) => listener(options));
+}
+
 export function useExercises(searchQuery = '') {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    setIsLoading(true);
+  const refresh = useCallback(async (options?: RefreshOptions) => {
+    if (!options?.silent) {
+      setIsLoading(true);
+    }
     setError(null);
     try {
       const data = searchQuery.trim()
@@ -24,7 +39,9 @@ export function useExercises(searchQuery = '') {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load exercises');
     } finally {
-      setIsLoading(false);
+      if (!options?.silent) {
+        setIsLoading(false);
+      }
     }
   }, [searchQuery]);
 
@@ -32,23 +49,28 @@ export function useExercises(searchQuery = '') {
     refresh();
   }, [refresh]);
 
-  const create = useCallback(
-    async (name: string) => {
-      const exercise = await createExercise({ name });
-      await refresh();
-      return exercise;
-    },
-    [refresh],
-  );
+  useEffect(() => {
+    const listener: InvalidationListener = (options) => {
+      void refresh(options);
+    };
 
-  const update = useCallback(
-    async (id: number, name: string) => {
-      const exercise = await updateExercise(id, { name });
-      await refresh();
-      return exercise;
-    },
-    [refresh],
-  );
+    invalidationListeners.add(listener);
+    return () => {
+      invalidationListeners.delete(listener);
+    };
+  }, [refresh]);
+
+  const create = useCallback(async (name: string) => {
+    const exercise = await createExercise({ name });
+    invalidateExercises({ silent: true });
+    return exercise;
+  }, []);
+
+  const update = useCallback(async (id: number, name: string) => {
+    const exercise = await updateExercise(id, { name });
+    invalidateExercises({ silent: true });
+    return exercise;
+  }, []);
 
   return {
     exercises,

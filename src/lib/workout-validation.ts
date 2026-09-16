@@ -97,3 +97,25 @@ export function parseWeight(value: string, fallback: number): number {
   }
   return parsed;
 }
+
+export function validateWorkoutWeight(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return 'Informe o peso utilizado';
+  }
+
+  const parsed = Number.parseFloat(trimmed.replace(',', '.'));
+  if (Number.isNaN(parsed)) {
+    return 'Peso deve ser numérico';
+  }
+
+  if (parsed <= 0) {
+    return 'Peso deve ser maior que zero';
+  }
+
+  return undefined;
+}
+
+export function calculateSetVolume(weight: number, repetitions: number): number {
+  return weight * repetitions;
+}

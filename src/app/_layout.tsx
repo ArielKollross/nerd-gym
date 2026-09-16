@@ -1,7 +1,7 @@
 import '@/global.css';
 
 import { useEffect } from 'react';
-import { ActivityIndicator, useColorScheme } from 'react-native';
+import { useColorScheme } from 'react-native';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { DbProvider, useDbReady } from '@/db/db-context';
 import { Text, View } from '@/tw';
+import { Loading } from '@/components/loading';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -32,11 +33,7 @@ function RootNavigator() {
   }
 
   if (!isReady) {
-    return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-black">
-        <ActivityIndicator size="large" />
-      </View>
-    );
+    return <Loading />;
   }
 
   return (
@@ -45,6 +42,10 @@ function RootNavigator() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="workout/[sheetId]"
+          options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+        />
       </Stack>
     </ThemeProvider>
   );

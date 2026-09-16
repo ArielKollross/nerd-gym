@@ -43,7 +43,7 @@ export default function ExercisesListScreen() {
           <Pressable
             onPress={() => router.push('/exercises/new')}
             className="rounded-xl bg-[#208AEF] px-4 py-2 active:opacity-80">
-            <Text className="text-sm font-semibold text-white">New Exercise</Text>
+            <Text className="text-sm font-semibold text-white">Novo Exercício</Text>
           </Pressable>
         </View>
       </View>

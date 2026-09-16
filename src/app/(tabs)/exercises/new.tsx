@@ -38,7 +38,7 @@ export default function NewExerciseScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, paddingBottom: insets.bottom }}>
       <View className="flex-1 gap-4 bg-white px-4 pt-4 dark:bg-black">
-        <FormField label="Exercise name" error={error}>
+        <FormField label="Nome do exercício" error={error}>
           <TextInput
             value={name}
             onChangeText={setName}

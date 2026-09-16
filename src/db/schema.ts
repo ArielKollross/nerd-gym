@@ -53,6 +53,42 @@ export type SheetExerciseInput = {
   current_weight: number;
 };
 
+export type WorkoutLogStatus = 'completed' | 'skipped';
+
+export type WorkoutSession = {
+  id: number;
+  sheet_id: number;
+  started_at: string;
+  completed_at: string | null;
+  total_volume: number;
+};
+
+export type WorkoutLog = {
+  id: number;
+  session_id: number;
+  sheet_exercise_id: number;
+  exercise_id: number;
+  weight: number;
+  repetitions: number;
+  volume: number;
+  status: WorkoutLogStatus;
+  completed_at: string;
+};
+
+export type WorkoutLogWithExercise = WorkoutLog & {
+  exercise_name: string;
+};
+
+export type CreateWorkoutLogInput = {
+  session_id: number;
+  sheet_exercise_id: number;
+  exercise_id: number;
+  weight: number;
+  repetitions: number;
+  volume: number;
+  status: WorkoutLogStatus;
+};
+
 export const SHEET_NAME_MIN_LENGTH = 3;
 export const SHEET_EXERCISE_MIN = 1;
 export const SHEET_EXERCISE_MAX = 20;

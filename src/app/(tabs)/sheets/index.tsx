@@ -1,4 +1,3 @@
-import { ActivityIndicator } from 'react-native';
 import { LegendList } from '@legendapp/list/react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +6,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { SheetListItem } from '@/components/workout-sheets/sheet-list-item';
 import { useWorkoutSheets } from '@/hooks/use-workout-sheets';
 import { Pressable, Text, View } from '@/tw';
+import { Loading } from '@/components/loading';
 
 export default function SheetsListScreen() {
   const router = useRouter();
@@ -14,11 +14,7 @@ export default function SheetsListScreen() {
   const { sheets, isLoading, error, remove } = useWorkoutSheets();
 
   if (isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-black">
-        <ActivityIndicator size="large" />
-      </View>
-    );
+    return <Loading />;
   }
 
   if (error) {
@@ -36,12 +32,13 @@ export default function SheetsListScreen() {
         <Pressable
           onPress={() => router.push('/sheets/new')}
           className="rounded-xl bg-[#208AEF] px-4 py-2 active:opacity-80">
-          <Text className="text-sm font-semibold text-white">New Sheet</Text>
+          <Text className="text-sm font-semibold text-white">Nova ficha de treino</Text>
         </Pressable>
       </View>
 
       <LegendList
         data={sheets}
+        recycleItems={false}
         keyExtractor={(item) => String(item.id)}
         estimatedItemSize={88}
         contentContainerStyle={{
